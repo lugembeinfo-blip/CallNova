@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id          String       @id @default(uuid())
+  email       String       @unique
+  password    String
+  displayName String?
+  reports     SpamReport[]
+  createdAt   DateTime     @default(now())
+}
+
+model PhoneNumber {
+  id          String            @id @default(uuid())
+  phoneNumber String            @unique
+  displayName String?
+  category    String?           @default("General")
+  spamScore   Int               @default(0)
+  reportCount Int               @default(0)
+  isSpam      Boolean           @default(false)
+  business    BusinessProfile?
+  reports     SpamReport[]
+  updatedAt   DateTime          @updatedAt
+  createdAt   DateTime          @default(now())
+}
+
+model SpamReport {
+  id            String      @id @default(uuid())
+  reason        String
+  phoneNumber   PhoneNumber @relation(fields: [phoneNumberId], references: [id])
+  phoneNumberId String
+  reporter      User?       @relation(fields: [reporterUserId], references: [id])
+  reporterUserId String?
+  createdAt     DateTime    @default(now())
+}
+
+model BusinessProfile {
+  id            String      @id @default(uuid())
+  phoneNumber   PhoneNumber @relation(fields: [phoneNumberId], references: [id])
+  phoneNumberId String      @unique
+  businessName  String
+  category      String
+  isVerified    Boolean     @default(false)
+  website       String?
+  updatedAt     DateTime    @updatedAt
+}
